@@ -512,7 +512,7 @@ body.public #ask[aria-disabled="true"]{display:none!important}
       <div class="scroll"><table id="types"></table></div>
     </div>
     <div id="sub-wsum" class="sub" hidden>
-      <h2>Washrooms: floor summary</h2>
+      <h2>Washrooms progress</h2>
       <p class="muted wash-asof" id="wash-asof-1"></p>
       <div class="scroll" id="wsum-body"></div>
     </div>
@@ -643,7 +643,6 @@ body.public #ask[aria-disabled="true"]{display:none!important}
 
 <div class="sheet" id="sheet-more" role="dialog" aria-label="More">
   <div class="grab"></div><h3>More</h3>
-  <button class="item" data-tab="rooms" data-sub="types">Room types</button>
   <button class="item" data-tab="log">Weekly log</button>
   <button class="item" data-tab="design">Design renders</button>
   
@@ -720,7 +719,11 @@ const ROOM_COLS = DATA.heads.map((_, i) => i).filter(i => !ROOM_HIDE.includes(i)
 const colsOf = g => DATA.heads.map((h, i) => (DATA.groups[i] || '').startsWith(g) ? i : -1).filter(i => i >= 0);
 const rowLabel = r => r.label === 'ALL GUEST ROOMS' ? 'ALL ROOMS' : (r.label.match(/^(\d)/)[1] + 'F');
 const isAll = r => r.label === 'ALL GUEST ROOMS';
-const GSTART = DATA.heads.map((_, i) => i === 0 || DATA.groups[i] !== DATA.groups[i - 1]);
+const GSTART = DATA.heads.map((_, i) => {
+  if (ROOM_HIDE.includes(i)) return false;
+  const prev = [...Array(i).keys()].reverse().find(j => !ROOM_HIDE.includes(j));
+  return prev === undefined || DATA.groups[i] !== DATA.groups[prev];
+});
 const secCls = i => GSTART[i] ? ' sec' : '';
 
 /* ---------- Progress tables ---------- */
@@ -1244,7 +1247,7 @@ const CLUSTERS = [
   { id:'elev', label:'Elevation', subs:['gutka','plaster'], cls:'c-elev' },
   { id:'finish', label:'Finishing', subs:['finishing','wood'], cls:'c-fin' },
   { id:'floors', label:'By floor', subs:['floors'], cls:'c-glance' } ];
-const SUB_LABEL = { summary:'At a glance', grey:'Grey works', fire:'Fire fighting', plmb:'Plumbing', mech:'Mechanical', elec:'Electrical', gutka:'Gutka & marble', plaster:'Elevation plaster', finishing:'Finishing works', wood:'Woodworks', floors:'By floor', room:'Room by room', types:'Room types', wsum:'Floor summary', wroom:'Washroom by washroom' };
+const SUB_LABEL = { summary:'At a glance', grey:'Grey works', fire:'Fire fighting', plmb:'Plumbing', mech:'Mechanical', elec:'Electrical', gutka:'Gutka & marble', plaster:'Elevation plaster', finishing:'Finishing works', wood:'Woodworks', floors:'By floor', room:'Room by room', types:'Room types', wsum:'Washrooms progress', wroom:'Washroom by washroom' };
 const SHEET = { progress:'sheet-progress', rooms:'sheet-rooms', more:'sheet-more', qa:'sheet-qa' };
 const scrim = document.getElementById('scrim');
 let openSheet = null;
