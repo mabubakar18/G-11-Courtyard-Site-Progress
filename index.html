@@ -1342,7 +1342,30 @@ document.querySelectorAll('.zb[data-zoom]').forEach(b => b.addEventListener('cli
 (function () {
   let z = 1;
   try { z = +(localStorage.getItem(ZOOM_KEY) || 1); } catch (e) {}
-  applyZoom([1, 0.9, 0.8, 0.75, 0.5].includes(z) ? z : 1);
+  applyZoom(isFinite(z) ? Math.min(1, Math.max(0.5, Math.round(z * 100) / 100)) : 1);
+})();
+/* Pinch to zoom the page out and in (phones). Uses screen coordinates so the page's own zoom does not change the reading. */
+(function () {
+  const dist = ts => Math.hypot(ts[0].screenX - ts[1].screenX, ts[0].screenY - ts[1].screenY);
+  const current = () => parseFloat(document.documentElement.style.zoom) || 1;
+  let pinch = null;
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) pinch = { d: dist(e.touches), z: current() };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length !== 2 || !pinch || pinch.d === 0) return;
+    e.preventDefault();
+    applyZoom(Math.min(1, Math.max(0.5, Math.round(pinch.z * dist(e.touches) / pinch.d * 100) / 100)));
+  }, { passive: false });
+  const end = e => {
+    if (!pinch || e.touches.length >= 2) return;
+    pinch = null;
+    try { localStorage.setItem(ZOOM_KEY, String(current())); } catch (err) {}
+  };
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', end, { passive: true });
+  /* iPhone Safari has its own pinch gesture: stop it so the pinch above is the only zoom. */
+  document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 })();
 window.addEventListener('hashchange', parseHash);
 function parseHash() { if (document.body.classList.contains('public') && /^#open/.test(location.hash)) { show('home', null, false); return; }
