@@ -399,6 +399,45 @@ td.sec,th.sec{border-left:3px solid var(--green)!important}
 .ep-cl{font-size:13px;margin-top:6px;text-align:center;overflow-wrap:anywhere}
 .ep-note{font-size:13px;color:var(--muted,#4d6258);margin-top:16px}
 @media (max-width:420px){.ep-top{flex-direction:column;align-items:flex-start}.ep-floor{grid-template-columns:70px 1fr 46px}}
+
+/* ===== POLISH PASS (visual only; appended last so each rule can be reverted on its own) ===== */
+:root{--muted:#3D5B4D;--line:#C9DDD2;--green-4:#0A3A2A;--shadow-soft:0 14px 34px -22px rgba(14,74,54,.45)}
+body{font-size:17px;line-height:1.6;letter-spacing:.005em}
+h1{letter-spacing:-.01em}
+h2{font-size:24px;letter-spacing:-.01em;margin-bottom:14px}
+h3{font-size:19px}
+.card{border-radius:22px;border:1px solid rgba(14,74,54,.07);box-shadow:var(--shadow-soft);padding:22px}
+.hero{border-radius:26px;padding:28px;background:linear-gradient(120deg,#0A3A2A 0%,#0E4A36 45%,#1F6B52 100%),url("hero.jpg") center 30%/cover no-repeat}
+.hero .sub{font-size:16px;color:#E6F5EC}
+.asof{border-radius:20px;padding:14px 18px}
+.asof .k{font-size:13px}
+.asof .v{font-size:23px}
+.asof .as-time{font-size:14px}
+.fact{border-radius:22px;padding:20px;background:linear-gradient(145deg,#15664A 0%,#0E4A36 100%);box-shadow:0 18px 30px -18px rgba(14,74,54,.75)}
+.fact .k{font-size:13.5px;letter-spacing:.07em}
+.fact .s{font-size:15px;opacity:.95}
+.fact .v{font-size:clamp(24px,7vw,34px)}
+.dock{border-radius:28px;padding:9px;background:rgba(255,255,255,.96)}
+.dock button{font-size:14px;min-height:60px;border-radius:20px}
+.dock button svg{width:24px;height:24px}
+.fab-stack .float-btn,.fab{font-size:15.5px}
+.fab-stack .float-btn{height:52px;border-radius:999px;box-shadow:0 14px 26px -14px rgba(14,74,54,.8)}
+.sheet .item{font-size:17px;min-height:56px}
+.sheet .item:hover{background:var(--green-3)}
+table{font-size:15.5px}
+th{font-weight:700;letter-spacing:.01em}
+td,th{padding:10px 10px}
+thead tr.trade th{background:var(--green-4)}
+.daytab th{background:var(--green-3)}
+.ep-box{border-radius:26px}
+.ep-head h3{font-size:24px}
+.ep-cap,.ep-note{font-size:15.5px}
+.ep-cl{font-size:14px}
+.ep-cv{font-size:18px}
+button,.chip{font-weight:700}
+@media (max-width:420px){body{font-size:17.5px}.card{padding:18px}h2{font-size:23px}.fact .v{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ===== END POLISH PASS ===== */
 </style>
 <style>
 body.public .panel[data-panel="open"]{display:none!important}
