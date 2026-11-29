@@ -367,6 +367,12 @@ td.sec,th.sec{border-left:3px solid var(--green)!important}
 .dl-in,.dl-add input{background:#fff;color:#13241D;color-scheme:light}
 .dl-add .btn{width:auto;min-height:0;margin:0;padding:7px 14px;font-size:13px;border-radius:8px;flex:0 0 auto}
 .dl-msg{font-size:12px;margin:6px 0 0;min-height:1em}
+/* Screen size (phone zoom): chosen from More, remembered on this device */
+.zoomctl { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,.04); }
+.zoomctl .zl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.zoomctl .zbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.zoomctl .zb { border: 1px solid #b9c9bf; background: #fff; color: inherit; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.zoomctl .zb[aria-pressed="true"] { background: #1f5c46; color: #fff; border-color: #1f5c46; }
 </style>
 <style>
 body.public .panel[data-panel="open"]{display:none!important}
@@ -647,6 +653,15 @@ body.public #ask[aria-disabled="true"]{display:none!important}
   <button class="item" data-tab="design">Design renders</button>
   
   <button class="item" data-tab="about">About IMARAT</button>
+  <div class="zoomctl" role="group" aria-label="Screen size">
+    <span class="zl">Screen size</span>
+    <div class="zbtns">
+      <button type="button" class="zb" data-zoom="1" aria-pressed="true">100%</button>
+      <button type="button" class="zb" data-zoom="0.9" aria-pressed="false">90%</button>
+      <button type="button" class="zb" data-zoom="0.8" aria-pressed="false">80%</button>
+      <button type="button" class="zb" data-zoom="0.75" aria-pressed="false">75%</button>
+    </div>
+  </div>
 </div>
 
 <div class="sheet" id="sheet-qa" role="dialog" aria-label="Questions">
@@ -1312,6 +1327,22 @@ document.getElementById('fab-toggle').addEventListener('click', () => {
   btn.setAttribute('aria-expanded', String(open));
   btn.setAttribute('aria-label', open ? 'Hide critical delays and questions' : 'Show critical delays and questions');
 });
+/* Screen size: 100% is the normal view; smaller values zoom the whole page out so more fits on a phone. */
+const ZOOM_KEY = 'g11-zoom';
+function applyZoom(z) {
+  document.documentElement.style.zoom = z === 1 ? '' : String(z);
+  document.querySelectorAll('.zb[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.zoom === z)));
+}
+document.querySelectorAll('.zb[data-zoom]').forEach(b => b.addEventListener('click', () => {
+  const z = +b.dataset.zoom;
+  applyZoom(z);
+  try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) {}
+}));
+(function () {
+  let z = 1;
+  try { z = +(localStorage.getItem(ZOOM_KEY) || 1); } catch (e) {}
+  applyZoom([1, 0.9, 0.8, 0.75].includes(z) ? z : 1);
+})();
 window.addEventListener('hashchange', parseHash);
 function parseHash() { if (document.body.classList.contains('public') && /^#open/.test(location.hash)) { show('home', null, false); return; }
   const [tab, sub] = (location.hash.slice(1) || 'home').split('/');
