@@ -188,6 +188,11 @@ td.rangecell{text-align:left;white-space:normal;min-width:220px}
 .acts .act-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .act{border:1px solid #C9DCD1;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.6)}
 .act-today{border-color:#0E4A36}
+.acts-pub{border:1px solid #C9DCD1;border-radius:16px;padding:14px 18px;margin:4px 0 18px;background:rgba(255,255,255,.6)}
+.acts-pub h3{font-size:16px;margin:0}
+.acts-pub #acts-pub-date{margin:2px 0 6px;font-size:13px}
+.acts-pub ul{margin:6px 0 0;padding-left:22px}
+.acts-pub li{margin:6px 0;line-height:1.45;overflow-wrap:anywhere}
 .act p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .act-meta{font-size:13px}
 .act-tag{background:#0E4A36;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:4px}
@@ -571,6 +576,11 @@ body.public #ask[aria-disabled="true"]{display:none!important}
   <div class="card">
     <div class="banner" style="--img:url('hero.jpg')"></div>
     <h2>Today on site</h2>
+    <div class="acts-pub" id="acts-pub" hidden>
+      <h3>Today's activities</h3>
+      <p class="muted" id="acts-pub-date"></p>
+      <ul id="acts-pub-list"></ul>
+    </div>
     <div class="acts" id="acts-box" hidden>
       <h3>Daily activities</h3>
       <form id="act-form">
@@ -839,7 +849,8 @@ const QA = [];
 /* Link to the question form. Set once the form exists. */
 const FORM_URL = '';
 /* Daily photos: each entry is shown for 24 hours after `posted`. */
-const DAILY = [];
+const DAILY = [{"id": "ecd7f3c4df56eb56f8710411eba9ddd9", "src": "photos/today/p1.jpg", "caption": "Gutka fixing in Courtyard", "posted": "2026-11-30T15:30:20.223Z"}, {"id": "acd3d66dc90e22134d3d2749589d5763", "src": "photos/today/p2.jpg", "caption": "Paneling at 7th floor to maintain Screed Levels.", "posted": "2026-11-30T15:30:48.470Z"}, {"id": "e26c2d126a8e34dcfc590fd88d9fda4e", "src": "photos/today/p3.jpg", "caption": "Site photo", "posted": "2026-11-30T15:34:55.852Z"}];
+const TODAY_ACTS = {"date": "2026-11-30", "items": ["Chipping on 8th floor Front side Corridor.", "Paneling of Left side Corridor at 7th Floor.", "Conduiting of 8th floor Corridor.", "Gutka fixing in courtyard"]};
 
 const FLOOR_ORDER = ['3RD FLOOR','4TH FLOOR','5TH FLOOR','6TH FLOOR','7TH FLOOR','8TH FLOOR'];
 const FL_SHORT = {'3RD FLOOR':'3F','4TH FLOOR':'4F','5TH FLOOR':'5F','6TH FLOOR':'6F','7TH FLOOR':'7F','8TH FLOOR':'8F'};
@@ -1372,6 +1383,15 @@ function shrinkPhoto(file) {
     return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.8));
   }).catch(() => file);
 }
+/* Public copy of today's activities (static; written at each sync). */
+(function renderPublicActivities() {
+  const box = document.getElementById('acts-pub');
+  if (!box || !TODAY_ACTS.items.length) return;
+  box.hidden = false;
+  document.getElementById('acts-pub-date').textContent = fmtDate(TODAY_ACTS.date);
+  document.getElementById('acts-pub-list').innerHTML = TODAY_ACTS.items.map(x => '<li>' + esc(x) + '</li>').join('');
+})();
+
 /* ---------- Daily activities (Artifact only: stored in the artifact database) ---------- */
 function setupActivities(db) {
   const box = document.getElementById('acts-box');
