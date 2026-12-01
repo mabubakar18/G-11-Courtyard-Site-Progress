@@ -399,6 +399,16 @@ td.sec,th.sec{border-left:3px solid var(--green)!important}
 .ep-scrim.on{opacity:1;pointer-events:auto}
 .ep-box{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);width:min(560px,calc(100% - 32px));max-height:88vh;overflow-y:auto;background:var(--card);border-radius:22px;padding:20px;z-index:81;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s}
 .ep-box.on{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
+.fact[data-cov]{cursor:pointer;transition:transform .15s ease}
+.fact[data-cov]:active{transform:scale(.98)}
+.cv-tot{font-size:15px;color:var(--muted,#4d6258);margin-top:4px}
+.cv-row{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr) minmax(0,104px);gap:10px;align-items:center;margin:8px 0}
+.cv-l{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.cv-l small,.cv-v small{display:block;font-weight:400;font-size:12px;color:var(--muted,#4d6258)}
+.cv-bar{height:24px;border-radius:8px;background:#EEF4F0;border:1px solid #DCEBE3;overflow:hidden}
+.cv-bar i{display:block;height:100%;background:var(--green-2,#15664A);border-radius:7px 0 0 7px}
+.cv-row.roof .cv-bar i{background:var(--gold,#C8962E)}
+.cv-v{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 .ep-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ep-head h3{font-family:var(--display);font-size:22px;color:var(--green);overflow-wrap:anywhere}
 .ep-x{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:30px;line-height:1;cursor:pointer}
@@ -516,7 +526,7 @@ body.public #ask[aria-disabled="true"]{display:none!important}
     <p class="lead">A 200-room hotel on a 33,600 sq ft plot in G-11 Markaz, Islamabad, with two basements, a ground-level restaurant and banquet complex, guest floors from the 3rd to the 8th, and a 9th-floor amenity level.</p>
     <div class="facts">
       <div class="fact"><div class="k">Guest rooms</div><div class="v">200</div><div class="s">15 on 3rd, 37 on each of 4th to 8th</div></div>
-      <div class="fact"><div class="k">Covered area</div><div class="v">333,202</div><div class="s">sq ft, all 15 levels</div></div>
+      <div class="fact" data-cov tabindex="0" role="button"><div class="k">Covered area</div><div class="v">333,202.37</div><div class="s">sq ft, all 15 levels · tap for floors</div></div>
       <div class="fact"><div class="k">Plot area</div><div class="v">33,600</div><div class="s">sq ft</div></div>
       <div class="fact"><div class="k">Levels</div><div class="v">15</div><div class="s">2 basements to roof</div></div>
     </div>
@@ -1083,6 +1093,58 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeElevPop(); return; }
   const f = e.target.closest && e.target.closest('.fact[data-elev]');
   if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openElevPop(f.dataset.elev); }
+});
+
+/* ---------- Covered area by floor (from the CYBM covered area schedule) ---------- */
+const COVERED = {
+  total: 333202.37, plot: 33600,
+  floors: [
+    ['Basement-02', '-38\'-10"', 32163.06, '9.65%'],
+    ['Basement-01', '-26\'-0"', 29591.61, '8.88%'],
+    ['Lower Ground Floor', '-13\'-2"', 32329.84, '9.70%'],
+    ['Ground Floor', '+0\'-6" to +7\'-9"', 29546.83, '8.87%'],
+    ['Mezzanine Floor', '+13\'-8"', 7700.37, '2.31%'],
+    ['1st Floor', '+22\'-5"', 23664.37, '7.10%'],
+    ['2nd Floor', '+35\'-3"', 11608.64, '3.48%'],
+    ['3rd Floor', '+48\'-1"', 21670.90, '6.50%'],
+    ['4th Floor', '+60\'-11"', 21387.23, '6.42%'],
+    ['5th Floor', '+73\'-9"', 21387.23, '6.42%'],
+    ['6th Floor', '+86\'-7"', 21387.23, '6.42%'],
+    ['7th Floor', '+99\'-5"', 21387.23, '6.42%'],
+    ['8th Floor', '+112\'-3"', 21387.23, '6.42%'],
+    ['9th Floor', '+125\'-1"', 21381.81, '6.42%'],
+    ['Roof', '+138\'-11"', 16608.79, '4.98%']
+  ]
+};
+function covPopHTML() {
+  const max = Math.max(...COVERED.floors.map(f => f[2]));
+  const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const rows = COVERED.floors.map(f =>
+    '<div class="cv-row' + (f[0] === 'Roof' ? ' roof' : '') + '">' +
+    '<span class="cv-l">' + f[0] + '<small>FFL ' + f[1] + '</small></span>' +
+    '<span class="cv-bar" role="img" aria-label="' + f[0] + ' ' + f[3] + ' of total"><i style="width:' + (f[2] / max * 100).toFixed(2) + '%"></i></span>' +
+    '<span class="cv-v">' + fmt(f[2]) + '<small>' + f[3] + ' of total</small></span></div>').join('');
+  return '<div class="ep-head"><h3>Covered area by floor</h3><button class="ep-x" aria-label="Close">&times;</button></div>' +
+    '<p class="cv-tot">Total ' + fmt(COVERED.total) + ' sq ft · plot ' + COVERED.plot.toLocaleString('en-US') + ' sq ft</p>' +
+    '<h4 class="ep-sec">Sq ft by level</h4>' + rows +
+    '<p class="ep-note">Bars are drawn to the largest floor (Lower Ground Floor). Source: CYBM covered area schedule.</p>';
+}
+function openCovPop() {
+  let sc = document.getElementById('ep-scrim'), bx = document.getElementById('ep-box');
+  if (!sc) {
+    sc = document.createElement('div'); sc.id = 'ep-scrim'; sc.className = 'ep-scrim'; sc.addEventListener('click', closeElevPop); document.body.appendChild(sc);
+    bx = document.createElement('div'); bx.id = 'ep-box'; bx.className = 'ep-box'; bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); document.body.appendChild(bx);
+  }
+  bx.innerHTML = covPopHTML();
+  sc.classList.add('on'); bx.classList.add('on');
+  const x = bx.querySelector('.ep-x'); if (x) x.focus();
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest && e.target.closest('.fact[data-cov]'); if (f) openCovPop();
+});
+document.addEventListener('keydown', e => {
+  const f = e.target.closest && e.target.closest('.fact[data-cov]');
+  if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCovPop(); }
 });
 
 /* ---------- Room by room ---------- */
