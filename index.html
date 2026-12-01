@@ -1309,7 +1309,8 @@ document.addEventListener('keydown', e => {
 /* ---------- Weekly log ---------- */
 const KEY = ['Block work','Plaster','Floor screed','Fire fighting','Plumbing','Mechanical (HVAC)','Electrical','Painting','Doors'];
 /* One entry per saved progress record, so every sync adds a line to the log and the chart. */
-const WEEKLY = Object.keys(PROGRESS_DAYS).sort().filter(k => PROGRESS_DAYS[k] && (PROGRESS_DAYS[k].headAvg || PROGRESS_DAYS[k].rows)).map(k => {
+/* The log starts on 1 Dec 2026 (Rev-28 basis); earlier records are kept in the day data but not logged. */
+const WEEKLY = Object.keys(PROGRESS_DAYS).sort().filter(k => k >= '2026-12-01' && PROGRESS_DAYS[k] && (PROGRESS_DAYS[k].headAvg || PROGRESS_DAYS[k].rows)).map(k => {
   const r = PROGRESS_DAYS[k];
   let vals = r.headAvg;
   if (!vals) {
