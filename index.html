@@ -399,7 +399,7 @@ td.sec,th.sec{border-left:3px solid var(--green)!important}
 .ep-scrim.on{opacity:1;pointer-events:auto}
 .ep-box{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);width:min(560px,calc(100% - 32px));max-height:88vh;overflow-y:auto;background:var(--card);border-radius:22px;padding:20px;z-index:81;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s}
 .ep-box.on{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
-.fact[data-cov],.fact[data-types]{cursor:pointer;transition:transform .15s ease}
+.fact[data-cov],.fact[data-types],.fact[data-levels]{cursor:pointer;transition:transform .15s ease}
 .fact[data-cov]:active{transform:scale(.98)}
 .cv-tot{font-size:15px;color:var(--muted,#4d6258);margin-top:4px}
 .cv-row{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr) minmax(0,104px);gap:10px;align-items:center;margin:8px 0}
@@ -528,7 +528,7 @@ body.public #ask[aria-disabled="true"]{display:none!important}
       <div class="fact" data-types tabindex="0" role="button"><div class="k">Guest rooms</div><div class="v">200</div><div class="s">15 on 3rd, 37 on each of 4th to 8th · tap for room types</div></div>
       <div class="fact" data-cov tabindex="0" role="button"><div class="k">Covered area</div><div class="v">333,202.37</div><div class="s">sq ft, all 15 levels · tap for floors</div></div>
       <div class="fact"><div class="k">Plot area</div><div class="v">33,600</div><div class="s">sq ft</div></div>
-      <div class="fact"><div class="k">Levels</div><div class="v">15</div><div class="s">2 basements to roof</div></div>
+      <div class="fact" data-levels tabindex="0" role="button"><div class="k">Levels</div><div class="v">15</div><div class="s">2 basements to roof · tap for level details</div></div>
     </div>
   </div>
   <div class="grid2" style="margin-top:14px">
@@ -555,9 +555,7 @@ body.public #ask[aria-disabled="true"]{display:none!important}
       </ul>
     </div>
   </div>
-  <div class="card" style="margin-top:14px">
-    <h2>Levels</h2>
-    <div class="scroll"><table>
+<template id="levels-tpl"><div class="scroll"><table>
       <thead><tr><th class="name">Level</th><th>Clear height</th><th class="wide">Main use</th></tr></thead>
       <tbody>
         <tr><td class="name">B2</td><td>11'-11"</td><td class="wide">Substation, transformer and LT room, pump room, sewerage tanks</td></tr>
@@ -572,8 +570,7 @@ body.public #ask[aria-disabled="true"]{display:none!important}
         <tr><td class="name">9th-F</td><td>11'-11"</td><td class="wide">Speciality restaurant, gym, spa, swimming pool. Pool zone and facade on hold.</td></tr>
         <tr><td class="name">Roof</td><td>To +138'-11"</td><td class="wide">Chillers and plant, pumps, boilers, overhead water tanks, fire-fighting tank</td></tr>
       </tbody>
-    </table></div>
-  </div>
+    </table></div></template>
   <div class="card hs-card" id="home-summary">
     <div class="hs-head"><h2>Overall Project Summary</h2><span class="muted">As of <b id="hs-asof"></b></span></div>
     <div class="hs-grid" id="hs-grid"></div>
@@ -1265,6 +1262,24 @@ function openTypesPop() {
   sc.classList.add('on'); bx.classList.add('on');
   const x = bx.querySelector('.ep-x'); if (x) x.focus();
 }
+function openLevelsPop() {
+  let sc = document.getElementById('ep-scrim'), bx = document.getElementById('ep-box');
+  if (!sc) {
+    sc = document.createElement('div'); sc.id = 'ep-scrim'; sc.className = 'ep-scrim'; sc.addEventListener('click', closeElevPop); document.body.appendChild(sc);
+    bx = document.createElement('div'); bx.id = 'ep-box'; bx.className = 'ep-box'; bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); document.body.appendChild(bx);
+  }
+  bx.innerHTML = '<div class="ep-head"><h3>Levels</h3><button class="ep-x" aria-label="Close">&times;</button></div>' +
+    '<p class="cv-tot">15 levels, from two basements to the roof.</p>' + document.getElementById('levels-tpl').innerHTML;
+  sc.classList.add('on'); bx.classList.add('on');
+  const x = bx.querySelector('.ep-x'); if (x) x.focus();
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest && e.target.closest('.fact[data-levels]'); if (f) openLevelsPop();
+});
+document.addEventListener('keydown', e => {
+  const f = e.target.closest && e.target.closest('.fact[data-levels]');
+  if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLevelsPop(); }
+});
 document.addEventListener('click', e => {
   const f = e.target.closest && e.target.closest('.fact[data-types]'); if (f) openTypesPop();
 });
