@@ -1308,7 +1308,19 @@ document.addEventListener('keydown', e => {
 
 /* ---------- Weekly log ---------- */
 const KEY = ['Block work','Plaster','Floor screed','Fire fighting','Plumbing','Mechanical (HVAC)','Electrical','Painting','Doors'];
-const WEEKLY = [{ date: '2026-11-26', note: 'Baseline', vals: ALL.vals }];
+/* One entry per saved progress record, so every sync adds a line to the log and the chart. */
+const WEEKLY = Object.keys(PROGRESS_DAYS).sort().filter(k => PROGRESS_DAYS[k] && (PROGRESS_DAYS[k].headAvg || PROGRESS_DAYS[k].rows)).map(k => {
+  const r = PROGRESS_DAYS[k];
+  let vals = r.headAvg;
+  if (!vals) {
+    const rows = Object.values(r.rows || {});
+    vals = Array.from({ length: 20 }, (_, i) => {
+      const v = rows.map(x => x[i]).filter(x => typeof x === 'number');
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    });
+  }
+  return { date: k, note: r.note || '', vals };
+});
 const numOrNull = v => (typeof v === 'number' ? v : null);
 const SIDES4 = ['Front (NW)', 'Right (SW)', 'Rear (SE)', 'Left (NE)'];
 const SIDESC = SIDES4;
