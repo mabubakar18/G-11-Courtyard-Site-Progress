@@ -48,25 +48,13 @@ p{margin:0 0 10px;max-width:70ch}
 .dock button{font:inherit;border:0;background:transparent;color:var(--muted);border-radius:18px;min-height:56px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-size:12.5px;font-weight:600;transition:background .25s ease,color .25s ease}
 .dock button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dock button[aria-current="true"]{background:var(--green);color:#fff;box-shadow:0 8px 18px -10px rgba(14,74,54,.9)}
-.dock button:focus-visible,.item:focus-visible,.sheet button:focus-visible,.fab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dock button:focus-visible,.item:focus-visible,.sheet button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
-/* ---- floating buttons: stacked, same size ---- */
-.fab-stack{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 84px);z-index:49;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.fab-stack .float-btn{position:relative;right:auto;bottom:auto;width:180px;height:48px;margin:0;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);white-space:nowrap}
-.fab-stack .float-btn svg{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.fab-stack .dl-fab{background:var(--green);color:#fff}
-.dl-fab b{background:var(--gold);color:#13241D;border-radius:999px;min-width:22px;padding:1px 7px;text-align:center;font-size:12px}
-.fab-stack .fab{background:var(--gold);color:#1B1406}
-.fab-items{display:none;flex-direction:column;align-items:flex-end;gap:10px}
-.fab-stack.fab-expanded .fab-items{display:flex}
-.fab-toggle{width:44px;height:44px;border-radius:50%;border:0;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 26px -12px rgba(0,0,0,.5);padding:0}
-.fab-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
-.fab-stack.fab-expanded .fab-toggle svg{transform:rotate(180deg)}
-.fab-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-/* ---- floating questions button ---- */
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 74px);z-index:49;border:0;cursor:pointer;background:var(--gold);color:#1B1406;font:inherit;font-weight:700;font-size:15px;border-radius:999px;padding:13px 18px;display:flex;gap:8px;align-items:center;box-shadow:0 14px 30px -12px rgba(120,80,10,.7)}
-.fab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-
+/* ---- floating critical delays button ---- */
+.dl-float{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 84px);z-index:49;width:52px;height:52px;border-radius:50%;border:0;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 14px 26px -14px rgba(14,74,54,.8)}
+.dl-float svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dl-float b{position:absolute;top:-4px;right:-4px;background:var(--gold);color:#13241D;border-radius:999px;min-width:22px;padding:1px 6px;text-align:center;font-size:12px;line-height:18px}
+.dl-float:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* ---- sheets (menus, questions) ---- */
 .scrim{position:fixed;inset:0;background:rgba(10,30,22,.42);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -79,11 +67,6 @@ p{margin:0 0 10px;max-width:70ch}
 .item:hover{background:var(--green-3)}
 .item[aria-current="true"]{background:var(--gold-2)}
 .item small{font-weight:500;color:var(--muted);font-size:13px}
-.qa{border-top:1px solid var(--line);padding:12px 6px}
-.qa:first-of-type{border-top:0}
-.qa .q{font-weight:700;color:var(--green);font-size:16px}
-.qa .a{margin-top:6px;color:var(--ink)}
-.qa .d{font-size:13px;color:var(--muted);margin-top:4px}
 .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;margin-top:12px}
 .btn[aria-disabled="true"]{background:#9DB8AC;pointer-events:none}
 
@@ -450,8 +433,6 @@ h3{font-size:19px}
 .dock{border-radius:28px;padding:9px;background:rgba(255,255,255,.96)}
 .dock button{font-size:14px;min-height:60px;border-radius:20px}
 .dock button svg{width:24px;height:24px}
-.fab-stack .float-btn,.fab{font-size:15.5px}
-.fab-stack .float-btn{height:52px;border-radius:999px;box-shadow:0 14px 26px -14px rgba(14,74,54,.8)}
 .sheet .item{font-size:17px;min-height:56px}
 .sheet .item:hover{background:var(--green-3)}
 table{font-size:15.5px}
@@ -475,7 +456,7 @@ td.comb{background:#F2F8F4}
 
 /* ===== OPENING SPLASH (white screen: IMARAT logo, the sher, poet name; disperses into the home page; tap to skip) ===== */
 #splash{position:fixed;inset:0;z-index:1000;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;
-  animation:splashOut 1.6s cubic-bezier(.4,0,.2,1) 8s forwards;cursor:pointer}
+  animation:splashOut 1.6s cubic-bezier(.4,0,.2,1) 3.4s forwards;cursor:pointer}
 #splash .sp-card{width:min(88vw,520px);display:flex;flex-direction:column;align-items:center;gap:40px}
 #splash .sp-logo{display:block;width:min(74vw,440px);height:auto;margin:0;filter:drop-shadow(0 3px 2px rgba(0,0,0,.30)) drop-shadow(0 8px 6px rgba(0,0,0,.16));animation:spIn 1s ease .1s both}
 #splash .sp-sher{width:100%;direction:rtl;text-align:center;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;color:#000;font-size:clamp(19px,5vw,26px);line-height:2.1;animation:spIn 1s ease 1.2s both}
@@ -484,12 +465,11 @@ td.comb{background:#F2F8F4}
 @keyframes spIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes splashOut{0%{opacity:1;visibility:visible;transform:scale(1);filter:blur(0)}60%{opacity:.5;filter:blur(3px)}100%{opacity:0;visibility:hidden;transform:scale(1.1);filter:blur(10px)}}
 #splash.gone{display:none}
-@media (prefers-reduced-motion:reduce){#splash{animation-duration:.01s;animation-delay:8s}#splash .sp-logo,#splash .sp-sher,#splash .sp-by{animation:none}}
+@media (prefers-reduced-motion:reduce){#splash{animation-duration:.01s;animation-delay:3.4s}#splash .sp-logo,#splash .sp-sher,#splash .sp-by{animation:none}}
 </style>
 <style>
 body.public .panel[data-panel="open"]{display:none!important}
 body.public .sheet .item[data-tab="open"]{display:none!important}
-body.public #ask[aria-disabled="true"]{display:none!important}
 </style>
 </head>
 <body class="public">
@@ -768,13 +748,7 @@ body.public #ask[aria-disabled="true"]{display:none!important}
   <button data-menu="more" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
 </nav>
 
-<div class="fab-stack" id="fab-stack">
-<div class="fab-items" id="fab-items">
-<button type="button" class="float-btn dl-fab" id="dl-fab" aria-haspopup="dialog" aria-controls="dl-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6"/><circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/></svg><span>Critical delays</span><b id="dl-count">0</b></button>
-<button class="float-btn fab" id="fab" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>Questions</button>
-</div>
-<button type="button" class="fab-toggle" id="fab-toggle" aria-expanded="false" aria-controls="fab-items" aria-label="Show critical delays and questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-</div>
+<button type="button" class="dl-float" id="dl-fab" aria-haspopup="dialog" aria-controls="dl-sheet" aria-label="Critical delays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg><b id="dl-count">0</b></button>
 
 <div class="scrim" id="scrim"></div>
 
@@ -815,12 +789,6 @@ body.public #ask[aria-disabled="true"]{display:none!important}
       <button type="button" class="zb" data-zoom="0.5" aria-pressed="false">50%</button>
     </div>
   </div>
-</div>
-
-<div class="sheet" id="sheet-qa" role="dialog" aria-label="Questions">
-  <div class="grab"></div><h3>Questions &amp; answers</h3>
-  <div id="qa-list"></div>
-  <a class="btn" id="ask" href="#" target="_blank" rel="noopener" aria-disabled="true">Ask a question</a>
 </div>
 
 <button class="refresh-fab" id="refresh-today" aria-label="Refresh photos" title="Refresh photos"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -865,10 +833,6 @@ function setBanner(tab, sub) {
     bgTimer = setInterval(() => { k = (k + 1) % name.length; paint(name[k]); }, 7000);
   } else paint(name);
 }
-/* Questions and answers: add each answered question here, newest first. */
-const QA = [];
-/* Link to the question form. Set once the form exists. */
-const FORM_URL = '';
 /* Daily photos: each entry is shown for 24 hours after `posted`. */
 const DAILY = [{"id": "nk7iq0jgmycqr8u9uwon", "src": "photos/today/d11-8f-corridor-screed.jpg", "caption": "Screed Work at 8th floor Corridor", "posted": "2026-12-11T11:07:47.821Z"}, {"id": "hdh9ocj5628jt762wspu", "src": "photos/today/d11-gutka-l6-rear.jpg", "caption": "Gutka fixing at Level 6 (rear side) of Courtyard", "posted": "2026-12-11T11:08:47.491Z"}, {"id": "r4km6zeg7l4vzkmr3k4p", "src": "photos/today/d11-plaster-rear.jpg", "caption": "Plaster Work at Rear Elevation", "posted": "2026-12-11T11:08:06.120Z"}, {"id": "1p7ozubbvq65fpfs7x03", "src": "photos/today/d11-3f-corridor-screed.jpg", "caption": "3rd Floor Room Corridors Screed completed.", "posted": "2026-12-11T11:09:15.668Z"}, {"id": "ecd7f3c4df56eb56f8710411eba9ddd9", "src": "photos/today/p1.jpg", "caption": "Gutka fixing in Courtyard", "posted": "2026-11-30T15:30:20.223Z"}, {"id": "acd3d66dc90e22134d3d2749589d5763", "src": "photos/today/p2.jpg", "caption": "Paneling at 7th floor to maintain Screed Levels.", "posted": "2026-11-30T15:30:48.470Z"}, {"id": "e26c2d126a8e34dcfc590fd88d9fda4e", "src": "photos/today/p3.jpg", "caption": "Site photo", "posted": "2026-11-30T15:34:55.852Z"}];
 const TODAY_ACTS = {"date": "2026-12-11", "items": ["Gutka fixing in courtyard at Rear Side (6th Floor)", "Screeding of 8th Floor Corridors", "Plaster Work at Rear Elevation", "Mockup rooms dismantling and preparations for new design of Mock up rooms"]};
@@ -1630,14 +1594,6 @@ async function setupUploads() {
 }
 setupUploads();
 
-/* ---------- Questions ---------- */
-function renderQA() {
-  const box = document.getElementById('qa-list');
-  box.innerHTML = QA.length ? QA.map(x => '<div class="qa"><div class="q">' + esc(x.q) + '</div><div class="a">' + esc(x.a) + '</div><div class="d">' + fmtDate(x.date) + '</div></div>').join('') : '<p class="muted" style="padding:6px">No questions yet.</p>';
-  const ask = document.getElementById('ask');
-  if (FORM_URL) { ask.href = FORM_URL; ask.setAttribute('aria-disabled', 'false'); }
-}
-renderQA();
 
 /* ---------- Navigation ---------- */
 const PANEL_ID = { home:'p-home', today:'p-today', progress:'p-progress', rooms:'p-rooms', log:'p-log', design:'p-design', open:'p-open', about:'p-about' };
@@ -1650,7 +1606,7 @@ const CLUSTERS = [
   { id:'finish', label:'Room finishing', subs:['finishing','wood'], cls:'c-fin' },
   { id:'floors', label:'By floor', subs:['floors'], cls:'c-glance' } ];
 const SUB_LABEL = { summary:'At a glance', grey:'Grey works', fire:'Fire fighting', plmb:'Plumbing', mech:'Mechanical', elec:'Electrical', gutka:'Gutka & marble', plaster:'Elevation plaster', finishing:'Room finishing', wood:'Woodworks', floors:'By floor', room:'Room by room', wsum:'Washrooms progress', wroom:'Washroom by washroom' };
-const SHEET = { progress:'sheet-progress', rooms:'sheet-rooms', more:'sheet-more', qa:'sheet-qa' };
+const SHEET = { progress:'sheet-progress', rooms:'sheet-rooms', more:'sheet-more' };
 const scrim = document.getElementById('scrim');
 let openSheet = null;
 function closeSheet() { if (!openSheet) return; document.getElementById(openSheet).classList.remove('on'); scrim.classList.remove('on'); openSheet = null; }
@@ -1707,13 +1663,6 @@ function show(tab, sub, push) {
 document.querySelectorAll('.dock [data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go, null, true)));
 document.querySelectorAll('.dock [data-menu]').forEach(b => b.addEventListener('click', () => openMenu(b.dataset.menu)));
 document.querySelectorAll('.sheet .item[data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab, b.dataset.sub || null, true)));
-document.getElementById('fab').addEventListener('click', () => openMenu('qa'));
-document.getElementById('fab-toggle').addEventListener('click', () => {
-  const stack = document.getElementById('fab-stack'), btn = document.getElementById('fab-toggle');
-  const open = stack.classList.toggle('fab-expanded');
-  btn.setAttribute('aria-expanded', String(open));
-  btn.setAttribute('aria-label', open ? 'Hide critical delays and questions' : 'Show critical delays and questions');
-});
 /* Screen size: 100% is the normal view; smaller values zoom the whole page out so more fits on a phone. */
 const ZOOM_KEY = 'g11-zoom';
 function applyZoom(z) {
