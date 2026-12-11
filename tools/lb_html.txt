@@ -1,0 +1,10 @@
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-top"><span class="lb-count" id="lb-count"></span>
+    <div class="lb-btns"><button type="button" id="lb-out" aria-label="Zoom out">−</button><button type="button" id="lb-in" aria-label="Zoom in">+</button><button type="button" id="lb-close" aria-label="Close">×</button></div></div>
+  <div class="lb-stage" id="lb-stage">
+    <img class="lb-img" id="lb-img" alt="">
+    <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Previous photo">‹</button>
+    <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Next photo">›</button>
+  </div>
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
