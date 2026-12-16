@@ -1038,7 +1038,7 @@ function gutkaView() {
     '<div class="fact" data-elev="marble" tabindex="0" role="button"><div class="k">Marble, all levels</div><div class="v">' + pctLabel(elevAvgOf('marble', 4)) + '</div><div class="s">average of the 4 elevations · tap for graphs</div></div>' +
     '<div class="fact" data-elev="court_gutka" tabindex="0" role="button"><div class="k">Courtyard gutka</div><div class="v">' + pctLabel(elevAvgOf('court_gutka', 4)) + '</div><div class="s">4 inner sides · tap for graphs</div></div>' +
     '</div>';
-  return tiles + elevTable('gutka', 'Level', SIDES4) + elevTable('marble', 'Level', SIDES4) + '<h3 style="margin-top:18px">Courtyard</h3>' + elevTable('court_gutka', 'Level', SIDESC) ;
+  return '<div id="gk-card">' + gkCardHtml() + '</div>' + tiles + elevTable('gutka', 'Level', SIDES4) + elevTable('marble', 'Level', SIDES4) + '<h3 style="margin-top:18px">Courtyard</h3>' + elevTable('court_gutka', 'Level', SIDESC) ;
 }
 
 /* ---------- Elevation pop-up: pictures of progress ---------- */
@@ -2030,6 +2030,120 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlSheet.h
 renderSummary();
 dlRender();
 setTimeout(() => { if (!DL.db) { DL.loaded = true; dlRender(); } }, 1500);
+/* ---- Gutka received card ----
+   Gutka at site: total received per type (with the date it is counted to), consumed and balance.
+   A blank "consumed" is shown as "not entered", never as zero. The private page edits one document
+   (gutka/received); the public page shows the saved figures. */
+const GK = {
+  as_of: '2026-12-16',
+  types: [{ type: '2.25"', received: 76201, consumed: null }, { type: '1.5"', received: 9600, consumed: null }],
+  editable: false, db: null, loaded: false
+};
+function gkNum(v) { if (v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) ? n : null; }
+function gkFmt(n) { return n.toLocaleString('en-US'); }
+function gkBalanceHtml(r, c) {
+  if (r === null) return '<span class="muted">received not entered</span>';
+  if (c === null) return '<span class="muted">consumed not entered</span>';
+  const b = r - c;
+  if (b < 0) return '<span style="color:#8A2B1E">' + gkFmt(b) + ' (consumed more than received, check)</span>';
+  return gkFmt(b);
+}
+function gkCardHtml() {
+  const th = 'style="text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;font-weight:600"';
+  const td = 'style="padding:6px 8px;border-bottom:1px solid #eee;vertical-align:middle"';
+  const asof = GK.editable
+    ? '<label style="display:block;margin:0 0 10px">As at <input type="date" id="gk-asof" value="' + esc(GK.as_of) + '" style="font:inherit;padding:4px 6px"></label>'
+    : '<p class="muted" style="margin:0 0 10px">Received till date, as at <b>' + esc(fmtDate(GK.as_of)) + '</b></p>';
+  const body = GK.types.map((t, i) => {
+    const r = gkNum(t.received), c = gkNum(t.consumed);
+    if (GK.editable) {
+      return '<tr><td ' + td + '><input type="text" class="gk-in" data-i="' + i + '" data-f="type" value="' + esc(t.type) + '" style="font:inherit;width:90px;padding:4px 6px"></td>' +
+        '<td ' + td + '><input type="number" min="0" class="gk-in" data-i="' + i + '" data-f="received" value="' + (r === null ? '' : r) + '" style="font:inherit;width:100px;padding:4px 6px"></td>' +
+        '<td ' + td + '><input type="number" min="0" class="gk-in" data-i="' + i + '" data-f="consumed" value="' + (c === null ? '' : c) + '" placeholder="not entered" style="font:inherit;width:100px;padding:4px 6px"></td>' +
+        '<td ' + td + '>' + gkBalanceHtml(r, c) + '</td>' +
+        '<td ' + td + '><button type="button" class="gk-rm" data-i="' + i + '">Remove</button></td></tr>';
+    }
+    return '<tr><td ' + td + '><b>' + esc(t.type) + '</b></td>' +
+      '<td ' + td + '>' + (r === null ? '<span class="muted">not entered</span>' : gkFmt(r)) + '</td>' +
+      '<td ' + td + '>' + (c === null ? '<span class="muted">not entered</span>' : gkFmt(c)) + '</td>' +
+      '<td ' + td + '>' + gkBalanceHtml(r, c) + '</td></tr>';
+  }).join('');
+  const head = '<thead><tr><th ' + th + '>Gutka type</th><th ' + th + '>Total received</th><th ' + th + '>Consumed</th><th ' + th + '>Balance at site</th>' +
+    (GK.editable ? '<th ' + th + '></th>' : '') + '</tr></thead>';
+  const foot = GK.editable
+    ? '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="gk-add">+ Add gutka type</button><button type="button" id="gk-save">Save card</button><span id="gk-msg" class="muted"></span></div>'
+    : '';
+  return '<div style="border:1px solid #d9d0bf;border-radius:14px;padding:14px 16px;margin-bottom:16px">' +
+    '<h3 style="margin:0 0 4px">Gutka received at site</h3>' + asof +
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">' + head + '<tbody>' + body + '</tbody></table></div>' +
+    foot +
+    '<p class="muted" style="margin:10px 0 0;font-size:12.5px">Balance = total received minus consumed. A blank consumed figure is shown as "not entered", not as zero.</p>' +
+    '</div>';
+}
+function gkRender() { const el = document.getElementById('gk-card'); if (el) el.innerHTML = gkCardHtml(); }
+function gkStatus(text, bad) { const m = document.getElementById('gk-msg'); if (m) { m.textContent = text; m.style.color = bad ? '#8A2B1E' : ''; } }
+async function gkSave() {
+  if (!GK.db) return;
+  if (GK.types.some(t => !String(t.type || '').trim())) { gkRender(); gkStatus('Give every gutka type a name (for example 2.25") before saving.', true); return; }
+  const types = GK.types.map(t => ({ type: String(t.type).trim(), received: gkNum(t.received), consumed: gkNum(t.consumed) }));
+  GK.types = types;
+  gkRender();
+  gkStatus('Saving…');
+  try {
+    await GK.db.collection('gutka').doc('received').set({ as_of: GK.as_of, types: types, updated: new Date().toISOString() });
+    gkStatus('Card saved.');
+  } catch (err) {
+    gkStatus('Not saved (' + ((err && (err.message || err.code)) || 'unknown error') + '). Please try again.', true);
+  }
+}
+function gkAttach(db) {
+  GK.db = db;
+  GK.editable = true;
+  let first = true;
+  db.collection('gutka').onSnapshot(snap => {
+    if (!first) return;
+    first = false;
+    const d = snap.docs.find(x => x.id === 'received');
+    const data = d && d.data && d.data();
+    if (data && Array.isArray(data.types)) {
+      GK.types = data.types.map(t => ({ type: String(t.type || ''), received: gkNum(t.received), consumed: gkNum(t.consumed) }));
+      if (data.as_of) GK.as_of = data.as_of;
+    }
+    GK.loaded = true;
+    gkRender();
+  }, err => {
+    GK.loaded = true;
+    gkRender();
+    gkStatus('Could not load the card: ' + ((err && err.message) || 'unknown error'), true);
+  });
+  gkRender();
+}
+document.addEventListener('change', e => {
+  if (!GK.editable) return;
+  const inp = e.target.closest && e.target.closest('.gk-in');
+  if (inp) {
+    const t = GK.types[+inp.dataset.i];
+    if (!t) return;
+    const f = inp.dataset.f;
+    if (f === 'type') t.type = inp.value.trim();
+    else t[f] = gkNum(inp.value);
+    gkRender();
+    gkStatus('Changes not saved yet. Press Save card.');
+  } else if (e.target.id === 'gk-asof') {
+    GK.as_of = e.target.value || GK.as_of;
+    gkRender();
+    gkStatus('Changes not saved yet. Press Save card.');
+  }
+});
+document.addEventListener('click', e => {
+  if (!GK.editable) return;
+  const b = e.target.closest && e.target.closest('#gk-add,#gk-save,.gk-rm');
+  if (!b) return;
+  if (b.id === 'gk-add') { GK.types.push({ type: '', received: null, consumed: null }); gkRender(); gkStatus('Fill in the new type, then press Save card.'); }
+  else if (b.id === 'gk-save') gkSave();
+  else { GK.types.splice(+b.dataset.i, 1); gkRender(); gkStatus('Changes not saved yet. Press Save card.'); }
+});
+
 document.getElementById('sub-gutka').innerHTML = gutkaView();
 document.getElementById('sub-plaster').innerHTML = plasterView();
 if (SHOW_CORRIDORS) document.getElementById('sub-grey').insertAdjacentHTML('beforeend', corridorSummary());
