@@ -312,8 +312,10 @@ td.sec,th.sec{border-left:3px solid var(--green)!important}
   td.name,th.name{min-width:66px;max-width:76px;font-size:14px}
   thead tr.trade th{font-size:13px}
   .lead{font-size:17px}
-  /* Desktop-style zoom-out for tables on phones: laid out 28% wider, drawn at 78%, so more columns and rows fit on screen. */
-  .scroll table{zoom:.78;width:128.2%}
+  /* Tables keep their natural size (drawn at 78%); zooming out only shows more of them, text stays in its cells. */
+  .scroll table{zoom:.78;width:max-content}
+  /* Floating delays button sits above the tab bar on phones. */
+  .dl-float{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 124px)}
   .scroll table th,.scroll table td{padding-top:5px;padding-bottom:5px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -1826,7 +1828,8 @@ document.querySelectorAll('.sheet .item[data-tab]').forEach(b => b.addEventListe
 /* Screen size: 100% is the normal view; smaller values zoom the whole page out so more fits on a phone. */
 const ZOOM_KEY = 'g11-zoom';
 function applyZoom(z) {
-  document.documentElement.style.zoom = z === 1 ? '' : String(z);
+  const wrap = document.querySelector('.wrap');
+  if (wrap) wrap.style.zoom = z === 1 ? '' : String(z);
   document.querySelectorAll('.zb[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.zoom === z)));
 }
 document.querySelectorAll('.zb[data-zoom]').forEach(b => b.addEventListener('click', () => {
@@ -1842,7 +1845,7 @@ document.querySelectorAll('.zb[data-zoom]').forEach(b => b.addEventListener('cli
 /* Pinch to zoom the page out and in (phones). Uses screen coordinates so the page's own zoom does not change the reading. */
 (function () {
   const dist = ts => Math.hypot(ts[0].screenX - ts[1].screenX, ts[0].screenY - ts[1].screenY);
-  const current = () => parseFloat(document.documentElement.style.zoom) || 1;
+  const current = () => { const w = document.querySelector('.wrap'); return (w && parseFloat(w.style.zoom)) || 1; };
   let pinch = null;
   document.addEventListener('touchstart', e => {
     if (e.touches.length === 2) pinch = { d: dist(e.touches), z: current() };
