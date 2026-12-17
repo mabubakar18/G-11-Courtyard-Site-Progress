@@ -2039,7 +2039,7 @@ setTimeout(() => { if (!DL.db) { DL.loaded = true; dlRender(); } }, 1500);
    (gutka/received); the public page shows the saved figures. */
 const GK = {
   as_of: '2026-12-16',
-  types: [{ type: '2.25"', received: 76201, consumed: null }, { type: '1.5"', received: 9600, consumed: null }],
+  types: [{ type: '2.25"', received: 76201, consumed: 71000 }, { type: '1.5"', received: 9600, consumed: 6600 }],
   editable: false, db: null, loaded: false
 };
 function gkNum(v) { if (v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) ? n : null; }
