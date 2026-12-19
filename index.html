@@ -459,6 +459,11 @@ td,th{padding:10px 10px}
 thead tr.trade th{background:var(--green-4)}
 .daytab th{background:var(--green-3)}
 .ep-box{border-radius:26px}
+.gk-links{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.gk-link{flex:1 1 240px;text-align:left;border:1px solid #cfd8d2;background:var(--card);color:inherit;border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 16px -12px rgba(14,74,54,.5)}
+.gk-link b{font-size:16px;color:var(--green)}
+.gk-link span{font-size:13px;opacity:.75}
+.gk-link:hover,.gk-link:focus-visible{border-color:var(--green)}
 .ep-head h3{font-size:24px}
 .ep-cap,.ep-note{font-size:15.5px}
 .ep-cl{font-size:14px}
@@ -1040,7 +1045,7 @@ function gutkaView() {
     '<div class="fact" data-elev="marble" tabindex="0" role="button"><div class="k">Marble, all levels</div><div class="v">' + pctLabel(elevAvgOf('marble', 4)) + '</div><div class="s">average of the 4 elevations · tap for graphs</div></div>' +
     '<div class="fact" data-elev="court_gutka" tabindex="0" role="button"><div class="k">Courtyard gutka</div><div class="v">' + pctLabel(elevAvgOf('court_gutka', 4)) + '</div><div class="s">4 inner sides · tap for graphs</div></div>' +
     '</div>';
-  return '<div id="gk-card">' + gkCardHtml() + '</div>' + tiles + elevTable('gutka', 'Level', SIDES4) + elevTable('marble', 'Level', SIDES4) + '<h3 style="margin-top:18px">Courtyard</h3>' + elevTable('court_gutka', 'Level', SIDESC) ;
+  return gkLinksHtml() + tiles + elevTable('gutka', 'Level', SIDES4) + elevTable('marble', 'Level', SIDES4) + '<h3 style="margin-top:18px">Courtyard</h3>' + elevTable('court_gutka', 'Level', SIDESC) ;
 }
 
 /* ---------- Elevation pop-up: pictures of progress ---------- */
@@ -2077,13 +2082,62 @@ function gkCardHtml() {
     ? '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="gk-add">+ Add gutka type</button><button type="button" id="gk-save">Save card</button><span id="gk-msg" class="muted"></span></div>'
     : '';
   return '<div style="border:1px solid #d9d0bf;border-radius:14px;padding:14px 16px;margin-bottom:16px">' +
-    '<h3 style="margin:0 0 4px">Gutka received at site</h3>' + asof +
+    asof +
     '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">' + head + '<tbody>' + body + '</tbody></table></div>' +
     foot +
     (GK.editable ? '<p class="muted" style="margin:10px 0 0;font-size:12.5px">Balance = total received minus consumed. A blank consumed figure is shown as "not entered", not as zero.</p>' : '') +
     '</div>';
 }
-function gkRender() { const el = document.getElementById('gk-card'); if (el) el.innerHTML = gkCardHtml(); }
+function gkRender() { ['gk-card', 'gk-pop-body'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = gkCardHtml(); }); }
+
+/* ---- Gutka pop-ups (Gutka section): "Gutka Received" and "Gutka quantity for Site" ----
+   Source: CYBM Hotel G11 external gutka works summary (quantities in Sft). */
+const GK_SITE = {
+  project: 'Construction of CYBM Hotel G11, Islamabad',
+  rows: [
+    { desc: '2.25', qty: 20785.74, wastage: 0.05, total: 21825.03, t15: null, t225: 94284.12 },
+    { desc: '1.5', qty: 8857.26, wastage: 0.05, total: 9300.12, t15: 40176.53, t225: null },
+    { desc: 'Band', qty: 19861.59, wastage: 0.05, total: 20854.67, t15: null, t225: 90092.17 },
+    { desc: 'Jamb/Sofit', qty: 9896.92, wastage: 0.05, total: 10391.77, t15: null, t225: 44892.43 },
+    { desc: 'Alternate', qty: 13145.41, wastage: 0.05, total: 13802.68, t15: 29813.79, t225: 29813.79 }
+  ],
+  total: { qty: 72546.92, wastage: '0.25', total: 76174.27, t15: 69990.32, t225: 259082.51 }
+};
+function gkLinksHtml() {
+  return '<div class="gk-links">' +
+    '<button type="button" class="gk-link" data-gkpop="received"><b>Gutka Received</b><span>Total received per type, consumed and balance at site</span></button>' +
+    '<button type="button" class="gk-link" data-gkpop="site"><b>Gutka quantity for Site</b><span>External gutka works summary by thickness</span></button>' +
+    '</div>';
+}
+function gkSiteHtml() {
+  const f = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const f0 = n => n === null ? '' : f(n);
+  const th = 'style="padding:6px 4px;border:1px solid #cfd8d2;background:#f2f5f3;font-weight:600;text-align:center;white-space:nowrap;font-size:12px"';
+  const tdR = 'style="padding:6px 4px;border:1px solid #e1e8e4;text-align:right;white-space:nowrap"';
+  const tdC = 'style="padding:6px 4px;border:1px solid #e1e8e4;text-align:center;white-space:nowrap"';
+  const tdL = 'style="padding:6px 4px;border:1px solid #e1e8e4;text-align:left;white-space:nowrap"';
+  const body = GK_SITE.rows.map((r, i) => '<tr><td ' + tdC + '>' + (i + 1) + '</td><td ' + tdL + '>' + esc(r.desc) + '</td><td ' + tdR + '>' + f(r.qty) + '</td><td ' + tdC + '>' + Math.round(r.wastage * 100) + '%</td><td ' + tdR + '>' + f(r.total) + '</td><td ' + tdR + '>' + f0(r.t15) + '</td><td ' + tdR + '>' + f0(r.t225) + '</td></tr>').join('');
+  const t = GK_SITE.total;
+  const foot = '<tr style="font-weight:700;background:#f2f5f3"><td ' + tdL + ' colspan="2">Total</td><td ' + tdR + '>' + f(t.qty) + '</td><td ' + tdC + '>' + esc(t.wastage) + '</td><td ' + tdR + '>' + f(t.total) + '</td><td ' + tdR + '>' + f(t.t15) + '</td><td ' + tdR + '>' + f(t.t225) + '</td></tr>';
+  return '<p class="muted" style="margin:0 0 10px;font-size:13px">' + esc(GK_SITE.project) + '. Quantities in Sft.</p>' +
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th ' + th + '>Sr. No</th><th ' + th + '>Description</th><th ' + th + '>Qty (Sft)</th><th ' + th + '>Wastage</th><th ' + th + '>Total Qty (Sft)</th><th ' + th + '>1.5" thick</th><th ' + th + '>2.25" thick</th></tr></thead><tbody>' + body + foot + '</tbody></table></div>';
+}
+function openGkPop(key) {
+  let sc = document.getElementById('ep-scrim'), bx = document.getElementById('ep-box');
+  if (!sc) {
+    sc = document.createElement('div'); sc.id = 'ep-scrim'; sc.className = 'ep-scrim'; sc.addEventListener('click', closeElevPop); document.body.appendChild(sc);
+    bx = document.createElement('div'); bx.id = 'ep-box'; bx.className = 'ep-box'; bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); document.body.appendChild(bx);
+  }
+  const received = key === 'received';
+  bx.innerHTML = '<div class="ep-head"><h3>' + (received ? 'Gutka Received' : 'Gutka quantity for Site') + '</h3><button type="button" class="ep-x" aria-label="Close">&times;</button></div>' +
+    (received ? '<div id="gk-pop-body">' + gkCardHtml() + '</div>' : gkSiteHtml());
+  sc.classList.add('on'); bx.classList.add('on');
+  const x = bx.querySelector('.ep-x'); if (x) x.focus();
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest && e.target.closest('[data-gkpop]');
+  if (g) openGkPop(g.dataset.gkpop);
+});
 function gkStatus(text, bad) { const m = document.getElementById('gk-msg'); if (m) { m.textContent = text; m.style.color = bad ? '#8A2B1E' : ''; } }
 async function gkSave() {
   if (!GK.db) return;
