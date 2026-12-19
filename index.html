@@ -2094,6 +2094,7 @@ function gkRender() { ['gk-card', 'gk-pop-body'].forEach(id => { const el = docu
    Source: CYBM Hotel G11 external gutka works summary (quantities in Sft). */
 const GK_SITE = {
   project: 'Construction of CYBM Hotel G11, Islamabad',
+  nos: [['2.25" thick Gutka', 259083], ['1.5" thick Gutka', 69990]],
   rows: [
     { desc: '2.25', qty: 20785.74, wastage: 0.05, total: 21825.03, t15: null, t225: 94284.12 },
     { desc: '1.5', qty: 8857.26, wastage: 0.05, total: 9300.12, t15: 40176.53, t225: null },
@@ -2119,7 +2120,8 @@ function gkSiteHtml() {
   const body = GK_SITE.rows.map((r, i) => '<tr><td ' + tdC + '>' + (i + 1) + '</td><td ' + tdL + '>' + esc(r.desc) + '</td><td ' + tdR + '>' + f(r.qty) + '</td><td ' + tdC + '>' + Math.round(r.wastage * 100) + '%</td><td ' + tdR + '>' + f(r.total) + '</td><td ' + tdR + '>' + f0(r.t15) + '</td><td ' + tdR + '>' + f0(r.t225) + '</td></tr>').join('');
   const t = GK_SITE.total;
   const foot = '<tr style="font-weight:700;background:#f2f5f3"><td ' + tdL + ' colspan="2">Total</td><td ' + tdR + '>' + f(t.qty) + '</td><td ' + tdC + '>' + esc(t.wastage) + '</td><td ' + tdR + '>' + f(t.total) + '</td><td ' + tdR + '>' + f(t.t15) + '</td><td ' + tdR + '>' + f(t.t225) + '</td></tr>';
-  return '<p class="muted" style="margin:0 0 10px;font-size:13px">' + esc(GK_SITE.project) + '. Quantities in Sft.</p>' +
+  return '<div style="overflow-x:auto;margin:0 0 14px"><table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr><th ' + th + '>Sr. No</th><th ' + th + '>Description</th><th ' + th + '>Quantity (Nos.)</th></tr></thead><tbody>' + GK_SITE.nos.map((r, i) => '<tr><td ' + tdC + '>' + (i + 1) + '</td><td ' + tdL + '>' + esc(r[0]) + '</td><td ' + tdR + '>' + r[1].toLocaleString('en-US') + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="muted" style="margin:0 0 10px;font-size:13px">' + esc(GK_SITE.project) + '. Quantities in Sft.</p>' +
     '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th ' + th + '>Sr. No</th><th ' + th + '>Description</th><th ' + th + '>Qty (Sft)</th><th ' + th + '>Wastage</th><th ' + th + '>Total Qty (Sft)</th><th ' + th + '>1.5" thick</th><th ' + th + '>2.25" thick</th></tr></thead><tbody>' + body + foot + '</tbody></table></div>';
 }
 function openGkPop(key) {
